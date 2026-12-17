@@ -1,29 +1,61 @@
-@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap");
-
 @import "tailwindcss";
 
-.verticleText {
+@theme {
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-script: "Dancing Script", cursive;
+  --font-display: "Bebas Neue", "Montserrat", sans-serif;
+
+  --color-ink: #001e23;
+  --color-ink-dark: #00161a;
+  --color-brand: #42a8bb;
+  --color-brand-dark: #2fa8b9;
+  --color-accent: #00a189;
+}
+
+html {
+  scroll-padding-top: 80px;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-ink);
+  color: #fff;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Vertical label used in the View Point list */
+.vertical-text {
   writing-mode: vertical-rl;
   rotate: 180deg;
 }
 
-.font-bebas-neue-regular {
-  font-family: "Bebas Neue", serif;
-  font-weight: 400;
-  font-style: normal;
+/* Diamond-shaped image frame used in the "Most Attractive" section */
+.diamond {
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
 }
 
-.font-DancingScript {
-  font-family: "Dancing Script", serif;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-.font-Montserrat {
-  font-family: "Montserrat", serif;
+/* Re-playable entrance animation (re-mount the element with a new key) */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.font-roboto {
-  font-family: "Roboto Condensed", serif;
+.fade-in {
+  animation: fade-in 0.6s ease-out both;
 }

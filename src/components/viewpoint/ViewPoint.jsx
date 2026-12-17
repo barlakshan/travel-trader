@@ -1,101 +1,151 @@
-import "./ViewPoint.css";
+import { useState } from "react";
 import { BiSolidCalendar } from "react-icons/bi";
-
-import img1 from "../../assets/ella/ella2.jpg";
-import img2 from "../../assets/galle/galle5.png";
-import img3 from "../../assets/hambantota/bg-beach1.png";
-import img4 from "../../assets/udawalawe/udawalawe.webp";
-import img5 from "../../assets/ella/ella5.jpg"; // Ensure this path is correct
-import { useState, useEffect } from "react";
+import { FiMapPin } from "react-icons/fi";
 import BookTour from "../../utils/BookTour";
 
+import ravanaImg from "../../assets/ella/ella2.jpg";
+import galleImg from "../../assets/galle/gallew.jpg";
+import beachImg from "../../assets/hambantota/beach.jpg";
+import udawaleweImg from "../../assets/udawalawe/udawalawe.webp";
+
+const viewpoints = [
+  {
+    title: "Ravana Falls",
+    location: "Ella",
+    text: "Cool off beneath one of Sri Lanka's widest waterfalls, set in the green hills just outside Ella.",
+    season: "Year round",
+    query: "Ravana Falls, Ella, Sri Lanka",
+    img: ravanaImg,
+    destinationId: "ella",
+  },
+  {
+    title: "Galle Fort Ramparts",
+    location: "Galle",
+    text: "Walk the old Dutch fort walls at sunset with the lighthouse on one side and the ocean on the other.",
+    season: "Nov – Apr",
+    query: "Galle Fort, Sri Lanka",
+    img: galleImg,
+    destinationId: "galle",
+  },
+  {
+    title: "Southern Coastline",
+    location: "Hambantota",
+    text: "White sand, palm groves and turquoise water stretching along the quiet southern coast.",
+    season: "Dec – Apr",
+    query: "Hambantota Beach, Sri Lanka",
+    img: beachImg,
+    destinationId: "yala",
+  },
+  {
+    title: "Udawalawe National Park",
+    location: "Udawalawe",
+    text: "Grasslands famous for herds of wild elephants, peacocks and colourful birdlife.",
+    season: "May – Sep",
+    query: "Udawalawe National Park, Sri Lanka",
+    img: udawaleweImg,
+    destinationId: null,
+  },
+];
+
+const mapsUrl = (query) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+
 const ViewPoint = () => {
-  const [state, setState] = useState(2);
-  const [imgVisible, setImgVisible] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setImgVisible(true);
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [state]);
-
-  const handleSelected = (index) => {
-    setState(index);
-  };
-
-  const handleImages = () => {
-    switch (state) {
-      case 0:
-        return img1;
-      case 1:
-        return img2;
-      case 2:
-        return img3;
-      case 3:
-        return img4;
-      default:
-        return img3;
-    }
-  };
-
-  const imgSrc = handleImages();
+  const [selected, setSelected] = useState(2);
+  const current = viewpoints[selected];
 
   return (
-    <div className="mt-[-100px]" id="viewport">
-      <div className="text-center">
-        <h1 className="text-[#42a8bb] text-[76px] font-DancingScript">
+    <section id="viewpoint" className="bg-ink py-20 lg:py-28">
+      <header className="px-5 text-center">
+        <h2 className="font-script text-5xl text-brand md:text-7xl" data-aos="fade-up">
           View Point
-        </h1>
-        <h2 className="text-[54px] text-white font-Montserrat font-[500] leading-[50px]">
-          Discover our Tourist <br /> Viewpoint
         </h2>
-      </div>
+        <p
+          className="mt-2 text-3xl font-medium leading-tight md:text-5xl"
+          data-aos="fade-up"
+          data-aos-delay="150"
+        >
+          Discover our Tourist <br /> Viewpoints
+        </p>
+      </header>
 
-      <div className="flex justify-between items-center mt-[50px]">
-        <div className="w-[40%] flex flex-col gap-2 pl-[100px]">
-          {[1, 2, 3, 4].map((item, index) => (
-            <div
-              key={index}
-              onClick={() => handleSelected(index)}
-              className={`${
-                state === index ? "bg-[#00a18971]" : "border-white "
-              }border-transparent border-[6px] ml-[-100px] pl-[100px] py-2 z-[99] relative`}
-            >
-              <div className="text-white flex gap-10">
-                <p className="text-[25px] font-semiBold">2/07</p>
-                <div>
-                  <h3 className="text-[17px] font-[600]">Lorum ipsum</h3>
-                  <p className="mt-2">
-                    Lorum ipsum dolor, sit amet consectetur adipisicing
-                  </p>
-                  <div className="flex items-center gap-5">
-                    {/* <img src={img5} alt="ella" width={130} /> */}
-                    <button className="font-[600] hover:text-[#00A1B9]">
-                      View Route
-                    </button>
-                  </div>
-                </div>
-              </div>
-              {state === index && (
-                <p className="absolute right-0 top-[10%] text-[25px] font-semibold text-white flex items-center gap-1 justify-center verticleText">
-                  <BiSolidCalendar />
-                  2/07
-                </p>
-              )}
-            </div>
-          ))}
-          <BookTour className="justify-start mt-8" />
-        </div>
-        <div className="w-[60%]">
-          <img
-            src={imgSrc}
-            alt=""
-            className={`h-[650px] w-full ${imgVisible ? "" : "fade-out"}`}
+      <div className="mt-12 flex flex-col-reverse gap-10 lg:mt-16 lg:flex-row lg:items-center lg:gap-0">
+        {/* List */}
+        <div className="flex w-full flex-col gap-2 px-5 md:px-10 lg:w-[42%] lg:px-0 lg:pl-16 xl:pl-24">
+          <ul className="flex flex-col gap-2">
+            {viewpoints.map((vp, index) => {
+              const active = selected === index;
+              return (
+                <li
+                  key={vp.title}
+                  className={`relative border-l-4 pr-12 transition-colors duration-300 ${
+                    active
+                      ? "border-brand bg-accent/45"
+                      : "border-transparent hover:bg-white/5"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelected(index)}
+                    aria-pressed={active}
+                    className="flex w-full gap-5 py-4 pl-5 text-left sm:gap-8"
+                  >
+                    <span className="text-2xl font-semibold text-white/80">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span>
+                      <span className="block text-lg font-semibold">{vp.title}</span>
+                      <span className="mt-0.5 flex items-center gap-1 text-sm text-brand">
+                        <FiMapPin aria-hidden="true" /> {vp.location}
+                      </span>
+                      <span className="mt-2 block text-white/85">{vp.text}</span>
+                    </span>
+                  </button>
+                  <a
+                    href={mapsUrl(vp.query)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mb-4 ml-[4.25rem] inline-block font-semibold transition hover:text-brand sm:ml-[5.25rem]"
+                  >
+                    View Route →
+                  </a>
+
+                  {active && (
+                    <p className="vertical-text absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1 text-sm font-semibold">
+                      <BiSolidCalendar aria-hidden="true" className="rotate-180" />
+                      {vp.season}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <BookTour
+            className="mt-8 justify-center lg:justify-start"
+            destinationId={current.destinationId}
           />
         </div>
+
+        {/* Image (cross-fade) */}
+        <div className="relative h-[320px] w-full overflow-hidden sm:h-[450px] lg:h-[650px] lg:w-[58%]">
+          {viewpoints.map((vp, index) => (
+            <img
+              key={vp.title}
+              src={vp.img}
+              alt={vp.title}
+              loading="lazy"
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                selected === index ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ))}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/80 to-transparent p-6">
+            <p className="text-xl font-semibold">{current.title}</p>
+            <p className="text-sm text-white/80">Best time to visit: {current.season}</p>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 

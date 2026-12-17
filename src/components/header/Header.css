@@ -1,13 +1,23 @@
+/* Mirrored "reflection" of the destination name under the hero title.
+   Sized in em so it scales with the responsive font size. */
+.tour {
+  position: relative;
+  display: inline-block;
+}
+
 .tour::after {
   content: attr(data-tour);
-  line-height: 100px;
-  display: flex;
-  transform: scaleY(-1); /* Flip the text vertically */
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateY(78%) scaleY(-1);
   background-image: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0) 50%,
-    rgba(255, 255, 255, 0.5)
+    rgba(255, 255, 255, 0) 45%,
+    rgba(255, 255, 255, 0.45)
   );
   -webkit-background-clip: text;
+  background-clip: text;
   color: transparent;
 }
+

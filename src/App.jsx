@@ -2,7 +2,7 @@ import Home from "./components/home/Home";
 
 const App = () => {
   return (
-    <div className="fonat-Montserrat bg-[#001E23]">
+    <div className="font-sans bg-ink text-white">
       <Home />
     </div>
   );

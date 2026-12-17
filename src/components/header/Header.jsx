@@ -1,68 +1,85 @@
-import React, { useMemo } from "react";
 import { FaFacebook, FaYoutube, FaWhatsapp } from "react-icons/fa";
 import { FiInstagram } from "react-icons/fi";
+import { scroller } from "react-scroll";
 import Slider from "../../utils/slider/Slider";
+import { useSlider } from "../../context/SliderContext";
+import { socialLinks } from "../../data/destinations";
 import "./Header.css";
 
-const Header = ({
-  connectData = [
-    { tour: "Yala", title: "Explore Yala National Park" },
-    { tour: "Ella", title: "Explore Ella" },
-    { tour: "Udawalawe", title: "Explore Udawalawe National Park" },
-  ],
-  selectedTour = "Yala",
-}) => {
-  const tourContent = useMemo(() => {
-    const tourData = connectData.find((item) => item.tour === selectedTour);
+const socials = [
+  { href: socialLinks.youtube, label: "YouTube", Icon: FaYoutube },
+  { href: socialLinks.instagram, label: "Instagram", Icon: FiInstagram },
+  { href: socialLinks.whatsapp, label: "WhatsApp", Icon: FaWhatsapp },
+  { href: socialLinks.facebook, label: "Facebook", Icon: FaFacebook },
+];
 
-    if (!tourData) return null;
+const Header = () => {
+  const { activeDestination: tour, setBookingDestination } = useSlider();
 
-    return (
-      <div>
-        <h1 className="text-[144px] text-white font-Montserrat font-[800] leading-[140px]">
-          Explore <br />
-          <span className={`tour ${selectedTour}`} data-tour={selectedTour}>
-            {selectedTour}
-          </span>
-        </h1>
-        <p className="text-white mt-[-70px] p-2 w-[95%] font-semibold">
-          Experience the beauty and wildlife of {tourData.title}. Immerse
-          yourself in breathtaking landscapes and unique natural environments.
-        </p>
-      </div>
-    );
-  }, [connectData, selectedTour]);
+  const handleBook = () => {
+    setBookingDestination(tour.id);
+    scroller.scrollTo("booking", { smooth: true, duration: 600, offset: -80 });
+  };
+
+  const videosUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
+    `${tour.name} Sri Lanka travel`
+  )}`;
 
   return (
-    <div className="flex items-center my-[60px] flex-col md:flex-row">
-      <div className="w-full md:w-1/2 px-4 md:px-[140px]">
-        {tourContent}
-        <div className="my-[30px] flex gap-12 flex-wrap justify-center md:justify-start">
+    <div className="mx-auto flex max-w-7xl flex-col items-center gap-12 px-5 py-10 md:px-10 lg:flex-row lg:gap-6 lg:py-16">
+      {/* Left: title & CTA */}
+      <div className="w-full text-center lg:w-1/2 lg:text-left">
+        {/* key forces the fade-in animation to replay on change */}
+        <div key={tour.id} className="fade-in">
+          <h1 className="text-6xl font-extrabold leading-[0.95] sm:text-8xl xl:text-[144px]">
+            Explore <br />
+            <span className="tour" data-tour={tour.name}>
+              {tour.name}
+            </span>
+          </h1>
+          <p className="relative mx-auto mt-10 max-w-xl font-semibold text-white/90 sm:mt-14 lg:mx-0">
+            {tour.intro}
+          </p>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-6 sm:gap-10 lg:justify-start">
           <button
-            className="border-2 border-[#00A189] rounded-[25px] text-[20px] px-6 py-2 font-semibold text-white hover:text-[#00A189]"
-            aria-label="Book this tour"
+            type="button"
+            onClick={handleBook}
+            className="rounded-full border-2 border-accent px-7 py-2 text-lg font-semibold text-white transition hover:bg-accent"
           >
             Book Now
           </button>
-          <button
-            className="flex items-center gap-2"
-            aria-label="Watch videos on YouTube"
+          <a
+            href={videosUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex items-center gap-2"
           >
-            <FaYoutube className="text-red-700 text-[30px]" />
-            <span className="text-white">Watch videos like this</span>
-          </button>
+            <FaYoutube className="text-3xl text-red-600 transition group-hover:scale-110" />
+            <span className="group-hover:underline">Watch videos like this</span>
+          </a>
         </div>
       </div>
 
-      {/* Right Section */}
-      <div className="w-full md:w-1/2 flex flex-col items-end justify-end relative mt-6 md:mt-0">
+      {/* Right: slider & socials */}
+      <div className="flex w-full flex-col items-center lg:w-1/2">
         <Slider />
-        <div className="flex gap-4 text-xl text-white absolute bottom-[-60px] right-[100px]">
-          <FaYoutube aria-label="YouTube" />
-          <FiInstagram aria-label="Instagram" />
-          <FaWhatsapp aria-label="WhatsApp" />
-          <FaFacebook aria-label="Facebook" />
-        </div>
+        <ul className="mt-4 flex gap-5 text-xl">
+          {socials.map(({ href, label, Icon }) => (
+            <li key={label}>
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="transition hover:text-brand"
+              >
+                <Icon />
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
