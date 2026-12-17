@@ -7,7 +7,9 @@ import { fileURLToPath } from "node:url";
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "data");
 const file = path.join(dir, "db.json");
 
-const empty = () => ({ tours: [], bookings: [] });
+// overrides: edits to the built-in tours, keyed by tour id.
+// hidden: ids of built-in tours the admin deleted (they live in the site code, so they're hidden).
+const empty = () => ({ tours: [], bookings: [], overrides: {}, hidden: [] });
 
 let state = load();
 
@@ -34,6 +36,12 @@ export const db = {
   },
   get bookings() {
     return state.bookings;
+  },
+  get overrides() {
+    return state.overrides;
+  },
+  get hidden() {
+    return state.hidden;
   },
   update(fn) {
     fn(state);

@@ -119,6 +119,20 @@ export const mail = {
       ),
     }),
 
+  // To the customer, when an admin edits the booking details and ticks "Email the customer".
+  bookingUpdated: (b) =>
+    send({
+      to: b.email,
+      subject: `Your ${b.destinationName} booking was updated`,
+      html: layout(
+        "Your booking details changed",
+        `<p>Hi ${first(b.name)}, we've updated your booking. Here are the latest details:</p>
+         ${detailsTable(b)}
+         <p>Status: <strong>${esc(b.status)}</strong></p>
+         <p>If anything looks wrong, just reply to this email.</p>`
+      ),
+    }),
+
   // To the customer, when an admin clicks "Cancel".
   bookingCancelled: (b) =>
     send({

@@ -1,5 +1,6 @@
 import { scroller } from "react-scroll";
 import { useSlider } from "../context/SliderContext";
+import FlyButton from "./FlyButton";
 
 // Call-to-action that scrolls to the booking form, optionally pre-selecting a destination.
 const BookTour = ({ className = "", destinationId }) => {
@@ -12,13 +13,12 @@ const BookTour = ({ className = "", destinationId }) => {
 
   return (
     <div className={`flex ${className}`}>
-      <button
-        type="button"
+      <FlyButton
         onClick={handleClick}
-        className="border-2 border-brand px-12 py-1 font-display text-3xl uppercase tracking-wide text-brand transition hover:border-white hover:text-white sm:px-16"
+        className="border-2 border-brand px-12 py-1 font-display text-3xl uppercase tracking-wide text-brand [--fly-fill:var(--color-brand)] hover:text-white sm:px-16"
       >
         Book a Tour
-      </button>
+      </FlyButton>
     </div>
   );
 };

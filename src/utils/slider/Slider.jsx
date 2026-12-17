@@ -75,6 +75,7 @@ const PosterSlider = () => {
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 draggable={false}
               />
+              <span className="card-shine" aria-hidden="true" />
               <div className="absolute inset-0 flex items-end bg-linear-to-t from-black/75 via-black/10 to-transparent p-4">
                 <div>
                   <h3 className="text-xl font-bold">{place.name}</h3>

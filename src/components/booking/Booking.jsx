@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { FiCheckCircle } from "react-icons/fi";
+import { FaPlane } from "react-icons/fa";
 import { useSlider } from "../../context/SliderContext";
 import ellaImg from "../../assets/ella/ellaimg3.jpg";
+import SectionHeading from "../../utils/SectionHeading";
 
 const todayISO = () => {
   const d = new Date();
@@ -33,6 +35,8 @@ const validate = (form) => {
   return errors;
 };
 
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
 const inputClass =
   "w-full rounded-lg border border-white/20 bg-white/5 px-4 py-3 text-white placeholder:text-white/40 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/40";
 
@@ -55,8 +59,14 @@ const Booking = () => {
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(null);
-  const [sending, setSending] = useState(false);
+  // idle | sending | success | error — drives the button animation
+  const [btnState, setBtnState] = useState("idle");
   const [serverError, setServerError] = useState("");
+
+  const shake = () => {
+    setBtnState("error");
+    setTimeout(() => setBtnState("idle"), 500);
+  };
 
   const update = (e) => {
     const { name, value } = e.target;
@@ -69,37 +79,45 @@ const Booking = () => {
     const errs = validate(form);
     setErrors(errs);
     setServerError("");
-    if (Object.keys(errs).length) return;
+    if (Object.keys(errs).length) return shake();
 
-    setSending(true);
+    setBtnState("sending");
     try {
-      const res = await fetch("/api/bookings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...form,
-          travelers: Number(form.travelers),
-          destinationId: bookingDestination,
+      // keep the plane in the air for at least one pass, even on a fast server
+      const [res] = await Promise.all([
+        fetch("/api/bookings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...form,
+            travelers: Number(form.travelers),
+            destinationId: bookingDestination,
+          }),
         }),
-      });
+        wait(1200),
+      ]);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (data.errors) setErrors(data.errors);
         throw new Error(data.error || "Could not send your request.");
       }
+      setBtnState("success");
+      await wait(1400);
       const destination = destinations.find((d) => d.id === bookingDestination);
       setSubmitted({ ...form, destination: destination?.name ?? bookingDestination });
       setForm(emptyForm);
+      setBtnState("idle");
     } catch (err) {
       setServerError(
         err instanceof TypeError
           ? "We couldn't reach our server. Please check your connection and try again."
           : err.message
       );
-    } finally {
-      setSending(false);
+      shake();
     }
   };
+
+  const busy = btnState === "sending" || btnState === "success";
 
   const errorProps = (name) => ({
     "aria-invalid": Boolean(errors[name]),
@@ -116,22 +134,15 @@ const Booking = () => {
       <div className="absolute inset-0 -z-10 bg-linear-to-b from-ink via-ink/80 to-ink-dark" />
 
       <div className="mx-auto max-w-6xl px-5 md:px-10">
-        <header className="text-center">
-          <h2 className="font-script text-5xl text-brand md:text-7xl" data-aos="fade-up">
-            Book Now
-          </h2>
-          <p
-            className="mt-2 text-3xl font-medium leading-tight md:text-5xl"
-            data-aos="fade-up"
-            data-aos-delay="150"
-          >
+        <SectionHeading script="Book Now">
+          <p className="mt-2 text-3xl font-medium leading-tight md:text-5xl">
             Plan Your Next Adventure
           </p>
           <p className="mx-auto mt-4 max-w-2xl text-white/75">
             Tell us where and when you&apos;d like to go, and our travel team will
             get back to you with a tailor-made itinerary.
           </p>
-        </header>
+        </SectionHeading>
 
         <div className="mx-auto mt-12 max-w-3xl rounded-2xl border border-white/10 bg-ink/70 p-6 shadow-2xl backdrop-blur sm:p-10">
           {submitted ? (
@@ -265,10 +276,43 @@ const Booking = () => {
                 )}
                 <button
                   type="submit"
-                  disabled={sending}
-                  className="w-full rounded-full bg-accent px-8 py-3 text-lg font-semibold transition hover:bg-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-wait disabled:opacity-60 sm:w-auto"
+                  disabled={busy}
+                  data-state={btnState}
+                  aria-busy={btnState === "sending"}
+                  className="book-btn w-full sm:w-auto"
                 >
-                  {sending ? "Sending…" : "Request Booking"}
+                  <span className="book-btn__shine" aria-hidden="true" />
+
+                  <span className="book-btn__idle">
+                    Request Booking
+                    <span className="book-btn__idle-plane" aria-hidden="true">
+                      <FaPlane />
+                    </span>
+                  </span>
+
+                  <span className="book-btn__flight" aria-hidden="true">
+                    <span className="book-btn__flyer">
+                      <span className="book-btn__trail" />
+                      <FaPlane />
+                    </span>
+                  </span>
+
+                  <span className="book-btn__done" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M4 12.5l5 5L20 6.5"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    Request Sent!
+                  </span>
+
+                  <span className="sr-only" aria-live="polite">
+                    {btnState === "sending" ? "Sending your request" : btnState === "success" ? "Request sent" : ""}
+                  </span>
                 </button>
               </div>
             </form>

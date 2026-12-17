@@ -2,6 +2,7 @@ import { useState } from "react";
 import { BiSolidCalendar } from "react-icons/bi";
 import { FiMapPin } from "react-icons/fi";
 import BookTour from "../../utils/BookTour";
+import SectionHeading from "../../utils/SectionHeading";
 
 import ravanaImg from "../../assets/ella/ella2.jpg";
 import galleImg from "../../assets/galle/gallew.jpg";
@@ -56,18 +57,11 @@ const ViewPoint = () => {
 
   return (
     <section id="viewpoint" className="bg-ink py-20 lg:py-28">
-      <header className="px-5 text-center">
-        <h2 className="font-script text-5xl text-brand md:text-7xl" data-aos="fade-up">
-          View Point
-        </h2>
-        <p
-          className="mt-2 text-3xl font-medium leading-tight md:text-5xl"
-          data-aos="fade-up"
-          data-aos-delay="150"
-        >
+      <SectionHeading script="View Point" className="px-5">
+        <p className="mt-2 text-3xl font-medium leading-tight md:text-5xl">
           Discover our Tourist <br /> Viewpoints
         </p>
-      </header>
+      </SectionHeading>
 
       <div className="mt-12 flex flex-col-reverse gap-10 lg:mt-16 lg:flex-row lg:items-center lg:gap-0">
         {/* List */}
@@ -135,7 +129,7 @@ const ViewPoint = () => {
               alt={vp.title}
               loading="lazy"
               className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
-                selected === index ? "opacity-100" : "opacity-0"
+                selected === index ? "ken-burns opacity-100" : "opacity-0"
               }`}
             />
           ))}
